@@ -7,6 +7,7 @@ penalty values to show how much the results depend on that guess.
 
 import random
 
+import networkx as nx
 import osmnx as ox
 
 from multi_stop import GRAPH_FILE, average, measure_route, pick_random_trip
@@ -16,17 +17,40 @@ from van_router import build_turn_graph, find_baseline_route, find_van_route
 NUMBER_OF_STOPS = 8
 SEEDS = [1, 2, 3]
 TRIPS_PER_SEED = 15
+MAX_ATTEMPTS_PER_SEED = 200
 PENALTIES_TO_TEST = [100, 250, 500, 1000]
 
 
-def make_trips(node_list):
-    """Build the same list of trips for every penalty, so the comparison is fair."""
+def trip_is_routable(road_graph, start_node, stop_nodes, end_node):
+    """True if every point on the trip can be reached from the one before it."""
+    all_points = [start_node] + stop_nodes + [end_node]
+
+    try:
+        find_baseline_route(road_graph, all_points)
+    except nx.NetworkXNoPath:
+        return False
+
+    return True
+
+
+def make_trips(road_graph):
+    """Build the list of trips used for every penalty, skipping unroutable ones."""
+    node_list = list(road_graph.nodes)
     trips = []
 
     for seed in SEEDS:
         random_generator = random.Random(seed)
-        for _ in range(TRIPS_PER_SEED):
-            trips.append(pick_random_trip(node_list, NUMBER_OF_STOPS, random_generator))
+        trips_found_for_seed = 0
+        attempts = 0
+
+        while trips_found_for_seed < TRIPS_PER_SEED and attempts < MAX_ATTEMPTS_PER_SEED:
+            attempts += 1
+            trip = pick_random_trip(node_list, NUMBER_OF_STOPS, random_generator)
+            start_node, stop_nodes, end_node = trip
+
+            if trip_is_routable(road_graph, start_node, stop_nodes, end_node):
+                trips.append(trip)
+                trips_found_for_seed += 1
 
     return trips
 
@@ -34,7 +58,7 @@ def make_trips(node_list):
 def main():
     road_graph = ox.load_graphml(GRAPH_FILE)
     dead_end_nodes = find_dead_end_nodes(road_graph)
-    trips = make_trips(list(road_graph.nodes))
+    trips = make_trips(road_graph)
 
     # The baseline does not depend on the penalty, so measure it once.
     baseline_results = []
@@ -43,7 +67,7 @@ def main():
         baseline_route = find_baseline_route(road_graph, all_points)
         baseline_results.append(measure_route(road_graph, baseline_route, dead_end_nodes))
 
-    print(f"Trips: {len(trips)} ({len(SEEDS)} seeds x {TRIPS_PER_SEED})")
+    print(f"Trips: {len(trips)} (up to {TRIPS_PER_SEED} from each of {len(SEEDS)} seeds)")
     print(f"{'penalty':>10}{'avg distance':>15}{'avoidable U-turns':>20}")
     print(
         f"{'baseline':>10}{average(baseline_results, 'distance_m'):>13.0f} m"
