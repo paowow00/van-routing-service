@@ -101,7 +101,7 @@ def build_van_cost_matrix(road_graph, turn_graph, points):
     return matrix
 
 
-def choose_stop_order(cost_matrix):
+def choose_stop_order(cost_matrix, time_limit_seconds=SOLVER_TIME_LIMIT_SECONDS):
     """Pick the order to visit the stops, given a table of costs.
 
     Point 0 is the start and the last point is the end. Both are fixed.
@@ -129,7 +129,7 @@ def choose_stop_order(cost_matrix):
     search_settings.local_search_metaheuristic = (
         routing_enums_pb2.LocalSearchMetaheuristic.GUIDED_LOCAL_SEARCH
     )
-    search_settings.time_limit.seconds = SOLVER_TIME_LIMIT_SECONDS
+    search_settings.time_limit.seconds = time_limit_seconds
 
     solution = routing_model.SolveWithParameters(search_settings)
     if solution is None:
