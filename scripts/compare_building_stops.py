@@ -39,8 +39,8 @@ from van_router import build_turn_graph, find_baseline_route, find_van_route
 PLACE_NAME = "Kitsilano, Vancouver, British Columbia, Canada"
 
 NUMBER_OF_STOPS = 75
-NUMBER_OF_TRIPS = 5
-MAX_ATTEMPTS = 20
+NUMBER_OF_TRIPS = 20
+MAX_ATTEMPTS = 60
 ORDERING_TIME_LIMIT_SECONDS = 5  # how long OR-Tools may search for a good order
 
 
@@ -64,7 +64,7 @@ def reorder_stops(all_points, stop_order):
 
 
 def plan_one_trip(road_graph, depot_node, building_points):
-    """Plan one trip all three ways. Returns the measurements for A, B and C."""
+    """Plan one trip two ways. Returns the measurements for A and C."""
     # Add this trip's buildings to the map as stop nodes.
     trip_graph, stop_nodes = add_stops_to_graph(road_graph, building_points)
     turn_graph = build_turn_graph(trip_graph)
@@ -81,12 +81,7 @@ def plan_one_trip(road_graph, depot_node, building_points):
         trip_graph, [depot_node] + distance_ordered_stops + [depot_node]
     )
 
-    # B. The same stop order, but routed with U-turn penalties.
-    route_b = find_van_route(
-        trip_graph, turn_graph, depot_node, distance_ordered_stops, depot_node
-    )
-
-    # C. Order the stops using van-aware costs, then route with U-turn penalties.
+    # C. Van-aware planner: order using van-aware costs, then van-aware routing.
     van_matrix = build_van_cost_matrix(trip_graph, turn_graph, all_points)
     van_order = choose_stop_order(van_matrix, ORDERING_TIME_LIMIT_SECONDS)
     van_ordered_stops = reorder_stops(all_points, van_order)
@@ -96,7 +91,6 @@ def plan_one_trip(road_graph, depot_node, building_points):
 
     return (
         measure_route(trip_graph, route_a, dead_end_nodes),
-        measure_route(trip_graph, route_b, dead_end_nodes),
         measure_route(trip_graph, route_c, dead_end_nodes),
     )
 
@@ -134,7 +128,6 @@ def main():
     depot_candidates = list(road_graph.nodes)
 
     results_a = []
-    results_b = []
     results_c = []
     attempts = 0
 
@@ -146,7 +139,7 @@ def main():
         chosen_buildings = random_generator.sample(building_points, NUMBER_OF_STOPS)
 
         try:
-            measurements_a, measurements_b, measurements_c = plan_one_trip(
+            measurements_a, measurements_c = plan_one_trip(
                 road_graph, depot_node, chosen_buildings
             )
         except nx.NetworkXNoPath:
@@ -154,7 +147,6 @@ def main():
             continue
 
         results_a.append(measurements_a)
-        results_b.append(measurements_b)
         results_c.append(measurements_c)
 
         seconds_taken = time.time() - trip_start_time
@@ -163,8 +155,7 @@ def main():
     print_results_table(
         [
             ("A. Normal planner", results_a),
-            ("B. Van-aware routing, same order", results_b),
-            ("C. Full van-aware planner", results_c),
+            ("C. Van-aware planner", results_c),
         ]
     )
 
