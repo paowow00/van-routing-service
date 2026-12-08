@@ -20,7 +20,7 @@ try:
 except ImportError:
     from ortools.constraint_solver import pywrapcp, routing_enums_pb2
 
-from van_router import segments_arriving_at
+from app.routing.van_router import segments_arriving_at
 
 # Stand-in for "cannot get there", so the solver avoids that pair of points.
 UNREACHABLE_COST = 10_000_000

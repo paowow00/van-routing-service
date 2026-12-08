@@ -22,18 +22,18 @@ from compare_building_stops import (
     reorder_stops,
 )
 from multi_stop import GRAPH_FILE, RANDOM_SEED, average, measure_route
-from stop_ordering import (
+from app.routing.stop_ordering import (
     build_distance_matrix,
     build_van_cost_matrix,
     choose_stop_order,
 )
-from stops_on_roads import (
+from app.routing.stops_on_roads import (
     add_stops_to_graph,
     keep_points_inside_graph,
     load_building_points,
 )
-from turns import find_dead_end_nodes
-from van_router import build_turn_graph, find_baseline_route, find_van_route
+from app.routing.turns import find_dead_end_nodes
+from app.routing.van_router import build_turn_graph, find_baseline_route, find_van_route
 
 NUMBER_OF_TRIPS = 10
 MAX_ATTEMPTS = 30

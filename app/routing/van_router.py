@@ -11,7 +11,7 @@ next segment plus any penalty for the maneuver.
 
 import networkx as nx
 
-from turns import (
+from app.routing.turns import (
     DEFAULT_BUSY_ROAD_EXTRA_PENALTY,
     DEFAULT_U_TURN_PENALTY,
     calculate_u_turn_penalty,

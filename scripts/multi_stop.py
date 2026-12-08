@@ -10,13 +10,13 @@ import random
 import networkx as nx
 import osmnx as ox
 
-from turns import (
+from app.routing.turns import (
     count_avoidable_u_turns,
     count_u_turns,
     find_dead_end_nodes,
     route_length,
 )
-from van_router import build_turn_graph, find_baseline_route, find_van_route
+from app.routing.van_router import build_turn_graph, find_baseline_route, find_van_route
 
 GRAPH_FILE = "data/neighbourhood.graphml"
 NUMBER_OF_STOPS = 8
