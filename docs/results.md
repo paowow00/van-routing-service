@@ -34,6 +34,25 @@ Every trip starts and ends at one depot.
 
 Change: +18.9% distance, -93% U-turns.
 
+## 4. Penalty sensitivity with 75 building stops (10 trips)
+
+The same 10 trips were planned once with the normal planner and once per penalty
+with the van-aware planner. Penalty is the base U-turn cost in metres; U-turns on
+busy roads cost double.
+
+| Planner | Avg distance | Extra distance | U-turns per trip | U-turns removed |
+|---|---|---|---|---|
+| Normal | 21,450 m | | 24.90 | |
+| Van-aware, penalty 50 | 21,466 m | 0.1% | 21.60 | 13% |
+| Van-aware, penalty 100 | 21,828 m | 1.8% | 17.90 | 28% |
+| Van-aware, penalty 250 | 23,862 m | 11.2% | 6.80 | 73% |
+| Van-aware, penalty 500 | 25,441 m | 18.6% | 1.80 | 93% |
+| Van-aware, penalty 1000 | 25,609 m | 19.4% | 1.70 | 93% |
+
+Results level off at 500: doubling the penalty to 1,000 removes no more U-turns,
+so 500 is the default. About 1.7 U-turns per trip remain at any penalty
+(probably unavoidable reversals such as dead ends, not yet verified).
+
 ## Limitations
 - One seed and one neighbourhood.
 - The normal planner is a simple baseline I built, not a commercial product.
