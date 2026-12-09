@@ -1,0 +1,29 @@
+name: Tests
+
+# Run on every push to main, and on every pull request.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    # GitHub lends us a fresh Linux machine for each run.
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Install Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install the libraries
+        run: |
+          pip install -r requirements.txt
+          pip install -e .
+
+      - name: Run the tests
+        run: pytest
